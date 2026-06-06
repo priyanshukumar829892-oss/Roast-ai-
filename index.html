@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoastAI — Get Brutally Honest About Your Profile</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #0d0d0d;
+  --card: #161616;
+  --card2: #1e1e1e;
+  --fire: #ff4500;
+  --fire2: #ff8c00;
+  --fire3: #ffd700;
+  --text: #f5f5f5;
+  --muted: #666;
+  --border: #2a2a2a;
+  --green: #00ff88;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 15% 85%, rgba(255,69,0,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 15%, rgba(255,140,0,0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 50px 20px 80px;
+}
+
+header { text-align: center; margin-bottom: 50px; }
+
+.fire-emoji {
+  font-size: 64px;
+  display: block;
+  margin-bottom: 10px;
+  animation: fireShake 0.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 20px rgba(255,69,0,0.8));
+}
+
+@keyframes fireShake {
+  from { transform: rotate(-3deg) scale(1); }
+  to { transform: rotate(3deg) scale(1.05); }
+}
+
+h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  letter-spacing: 3px;
+  line-height: 0.9;
+  background: linear-gradient(135deg, var(--fire), var(--fire2), var(--fire3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(255,69,0,0.4));
+}
+
+.tagline {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 300;
+}
+
+.tagline strong { color: var(--fire2); font-weight: 600; }
+
+.platform-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 8px 20px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tab:hover { border-color: var(--fire); color: var(--fire); }
+.tab.active {
+  background: linear-gradient(135deg, var(--fire), var(--fire2));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(255,69,0,0.4);
+}
+
+.main-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.main-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fire), var(--fire2), var(--fire3), var(--fire2), var(--fire));
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.field-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  padding: 14px 18px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: none;
+  margin-bottom: 20px;
+}
+
+textarea:focus {
+  border-color: var(--fire);
+  box-shadow: 0 0 0 3px rgba(255,69,0,0.1);
+}
+
+textarea::placeholder { color: var(--muted); }
+
+.intensity-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.intensity-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.intensity-btn:hover { border-color: var(--fire); }
+.intensity-btn.selected {
+  border-color: var(--fire);
+  background: rgba(255,69,0,0.1);
+  color: var(--fire2);
+  font-weight: 600;
+}
+
+.intensity-btn .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+
+.roast-btn {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--fire), var(--fire2));
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 30px rgba(255,69,0,0.4);
+}
+
+.roast-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(255,69,0,0.55); }
+.roast-btn:active { transform: translateY(0); }
+.roast-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.loading-wrap {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.loading-wrap.show { display: block; }
+
+.fire-loader {
+  font-size: 48px;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.loading-text { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
+.loading-text span { color: var(--fire2); font-weight: 600; }
+
+.result-card {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.result-card.show { display: block; }
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.result-header {
+  background: linear-gradient(135deg, rgba(255,69,0,0.15), rgba(255,140,0,0.1));
+  border-bottom: 1px solid var(--border);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-header h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  color: var(--fire2);
+}
+
+.roast-score {
+  margin-left: auto;
+  background: linear-gradient(135deg, var(--fire), var(--fire2));
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+  padding: 4px 14px;
+  border-radius: 100px;
+}
+
+.result-body { padding: 28px; }
+
+.roast-section {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.roast-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.section-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.roast-text { font-size: 0.95rem; line-height: 1.7; color: var(--text); }
+.roast-text.fire-text { color: var(--fire2); font-size: 1.05rem; font-weight: 500; }
+
+.tips-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+.tips-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+.tips-list li::before { content: '→'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+.share-row { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+.share-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.share-btn:hover { border-color: var(--fire); color: var(--fire2); transform: translateY(-2px); }
+
+.roast-again-btn {
+  background: linear-gradient(135deg, var(--fire), var(--fire2));
+  border-color: transparent;
+  color: #fff !important;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+
+.error-box {
+  display: none;
+  background: rgba(255,50,50,0.1);
+  border: 1px solid rgba(255,50,50,0.3);
+  border-radius: 12px;
+  padding: 16px 20px;
+  color: #ff6b6b;
+  font-size: 0.9rem;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.error-box.show { display: block; }
+
+footer {
+  text-align: center;
+  margin-top: 50px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+footer strong { color: var(--fire2); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="fire-emoji">🔥</span>
+    <h1>ROAST MY<br>PROFILE</h1>
+    <p class="tagline">AI will <strong>brutally roast</strong> your profile — with love 😈</p>
+  </header>
+
+  <div class="platform-tabs">
+    <button class="tab active" onclick="selectPlatform(this, 'LinkedIn')">💼 LinkedIn</button>
+    <button class="tab" onclick="selectPlatform(this, 'Instagram')">📸 Instagram</button>
+    <button class="tab" onclick="selectPlatform(this, 'Twitter/X')">🐦 Twitter/X</button>
+    <button class="tab" onclick="selectPlatform(this, 'GitHub')">💻 GitHub</button>
+    <button class="tab" onclick="selectPlatform(this, 'Resume')">📄 Resume</button>
+  </div>
+
+  <div class="main-card">
+    <div class="field-label">Paste your profile info / bio</div>
+    <textarea id="profileText" rows="6" placeholder="Paste your LinkedIn bio, Instagram bio, Twitter bio, GitHub README, or resume summary here..."></textarea>
+
+    <div class="field-label">Roast Intensity 🌶️</div>
+    <div class="intensity-row">
+      <div class="intensity-btn selected" onclick="selectIntensity(this, 'mild')">
+        <span class="emoji">😊</span>Mild
+      </div>
+      <div class="intensity-btn" onclick="selectIntensity(this, 'medium')">
+        <span class="emoji">😈</span>Medium
+      </div>
+      <div class="intensity-btn" onclick="selectIntensity(this, 'savage')">
+        <span class="emoji">💀</span>Savage
+      </div>
+    </div>
+
+    <button class="roast-btn" id="roastBtn" onclick="roastProfile()">
+      🔥 ROAST ME NOW 🔥
+    </button>
+
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="fire-loader">🔥</div>
+    <div class="loading-text">AI is <span>brutally analyzing</span> your profile...<br>Brace yourself 😈</div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <span style="font-size:24px">🔥</span>
+      <h3>YOUR ROAST IS READY</h3>
+      <div class="roast-score" id="roastScore">7/10 🔥</div>
+    </div>
+    <div class="result-body" id="resultBody"></div>
+  </div>
+
+  <footer>Made with 🔥 by <strong>RoastAI</strong> · Purely for fun · Don't cry 😂</footer>
+</div>
+
+<script>
+let selectedPlatform = 'LinkedIn';
+let selectedIntensity = 'mild';
+
+function selectPlatform(el, platform) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  selectedPlatform = platform;
+}
+
+function selectIntensity(el, intensity) {
+  document.querySelectorAll('.intensity-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedIntensity = intensity;
+}
+
+async function roastProfile() {
+  const profileText = document.getElementById('profileText').value.trim();
+  const errorBox = document.getElementById('errorBox');
+  errorBox.classList.remove('show');
+
+  if (!profileText) {
+    showError('Bhai pehle apna profile info paste karo! 😅');
+    return;
+  }
+
+  document.getElementById('roastBtn').disabled = true;
+  document.getElementById('loadingWrap').classList.add('show');
+  document.getElementById('resultCard').classList.remove('show');
+
+  try {
+    const response = await fetch('/api/roast', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        profileText,
+        platform: selectedPlatform,
+        intensity: selectedIntensity
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Something went wrong');
+    }
+
+    const result = await response.json();
+    displayResult(result);
+
+  } catch (err) {
+    showError('Kuch gadbad ho gayi: ' + err.message);
+  } finally {
+    document.getElementById('roastBtn').disabled = false;
+    document.getElementById('loadingWrap').classList.remove('show');
+  }
+}
+
+function displayResult(result) {
+  const score = result.score || 7;
+  const scoreEmoji = score >= 8 ? '💀' : score >= 6 ? '🔥' : score >= 4 ? '😬' : '😊';
+  document.getElementById('roastScore').textContent = `${score}/10 ${scoreEmoji}`;
+
+  document.getElementById('resultBody').innerHTML = `
+    <div class="roast-section">
+      <span class="section-icon">💥</span>
+      <div class="section-title">Opening Roast</div>
+      <div class="roast-text fire-text">"${result.opening_roast}"</div>
+    </div>
+    <div class="roast-section">
+      <span class="section-icon">🔍</span>
+      <div class="section-title">The Full Breakdown</div>
+      <div class="roast-text">${result.detailed_roast}</div>
+    </div>
+    <div class="roast-section">
+      <span class="section-icon">🚩</span>
+      <div class="section-title">Biggest Red Flag</div>
+      <div class="roast-text">${result.biggest_red_flag}</div>
+    </div>
+    <div class="roast-section">
+      <span class="section-icon">🧠</span>
+      <div class="section-title">What This Says About You</div>
+      <div class="roast-text">${result.what_it_says_about_them}</div>
+    </div>
+    <div class="roast-section">
+      <span class="section-icon">✨</span>
+      <div class="section-title">How To Actually Fix It</div>
+      <ul class="tips-list">
+        ${(result.improvement_tips || []).map(tip => `<li>${tip}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="share-row">
+      <button class="share-btn" onclick="copyRoast()">📋 Copy Roast</button>
+      <button class="share-btn" onclick="shareOnTwitter()">🐦 Share on X</button>
+      <button class="share-btn roast-again-btn" onclick="roastAgain()">🔥 ROAST AGAIN</button>
+    </div>
+  `;
+
+  document.getElementById('resultCard').classList.add('show');
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyRoast() {
+  const score = document.getElementById('roastScore').textContent;
+  const opening = document.querySelector('.fire-text')?.textContent || '';
+  const text = `My ${selectedPlatform} profile got roasted ${score} by AI 🔥\n\n${opening}\n\nTry it at RoastAI!`;
+  navigator.clipboard.writeText(text).then(() => alert('Roast copied! Ab share karo 😈'));
+}
+
+function shareOnTwitter() {
+  const score = document.getElementById('roastScore').textContent;
+  const text = encodeURIComponent(`My ${selectedPlatform} profile got roasted ${score} by AI 🔥💀 Try it yourself at RoastAI!`);
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+}
+
+function roastAgain() {
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('profileText').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.classList.add('show');
+}
+</script>
+</body>
+</html>
